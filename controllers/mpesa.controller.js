@@ -15,6 +15,12 @@ export const getAccessToken = async (req,res) =>{
             },
         ) ;   
 
+        const data = response.data
+        res.json({
+            success: true,
+            access_token:data.access_token
+        })
+
     } catch (error){
         res.json({
             success: false,
