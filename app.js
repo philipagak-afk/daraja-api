@@ -10,9 +10,9 @@ const PORT = process.env.PORT || 5000;
 app.use(express.json())
 app.use(express.urlencoded({extended:false}))
 app.use(helmet())
-app.use(morgna("dev"))
+app.use(morgan("dev"))
 
-app.use("/iap/v1",mpesaRouter)
+app.use("/api/v1",mpesaRouter)
 
 app.get("/",(req,res) =>{
     res.json({
