@@ -27,6 +27,8 @@ export const fetchAccesToken = async () => {
             message:error.message || "something went wrong"
         }
 
+    }
+
 };
 
 export const getTimeStamp = () => {
