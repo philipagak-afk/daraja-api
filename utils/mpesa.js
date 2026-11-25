@@ -21,6 +21,11 @@ export const fetchAccesToken = async () => {
             success:true,
             access_token:data.access_token
         }
+        }catch (error)
+        return{
+            success:false,
+            message:error.message || "something went wrong"
+        }
 
 };
 
