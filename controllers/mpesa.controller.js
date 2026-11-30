@@ -73,3 +73,18 @@ export const stkPush = async(req,res) => {
         })
     }
 }
+
+  export const callback = async (req,res) => {
+    try{
+        console.log("callback received")
+        console.log(req.body.Body.stkCallback)
+
+    }catch(error){
+         res.json({
+            success:false,
+            message:error.message || "something went wrong",
+            error:error.response.data
+
+    })
+  }
+}
