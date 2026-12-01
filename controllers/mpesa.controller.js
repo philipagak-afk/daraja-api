@@ -1,5 +1,6 @@
 import axios from "axios";
 import { fetchAccessToken, getTimeStamp } from "../utils/mpesa.js";
+import { Transaction } from "../models/mpesa.model.js";
 
 export const getAccessToken = async (req,res) =>{
     try{
@@ -74,17 +75,76 @@ export const stkPush = async(req,res) => {
     }
 }
 
-  export const callback = async (req,res) => {
-    try{
-        console.log("callback received")
-        console.log(req.body.Body.stkCallback)
+ export const callback = async (req, res) => {
+  try {
+    
+    console.log("Callback received!");
 
-    }catch(error){
-         res.json({
-            success:false,
-            message:error.message || "something went wrong",
-            error:error.response.data
+    const stkCallback = req.body?.Body?.stkCallback;
 
-    })
+    if (!stkCallback) {
+      console.log("Invalid callback structure:", req.body);
+      return res.status(400).json({
+        success: false,
+        message: "Invalid callback structure",
+      });
+    }
+
+    console.log("Result Code:", stkCallback.ResultCode);
+    console.log("Result Description:", stkCallback.ResultDesc);
+
+    // Check whether payment was successful
+    if (stkCallback.ResultCode !== 0) {
+      console.log("Payment failed:", stkCallback.ResultDesc);
+
+      return res.status(200).json({
+        success: false,
+        message: stkCallback.ResultDesc,
+      });
+    }
+
+    const callbackMetadata = stkCallback.CallbackMetadata;
+
+    if (!callbackMetadata?.Item) {
+      console.log("Callback metadata missing:", stkCallback);
+
+      return res.status(200).json({
+        success: false,
+        message: "Callback metadata missing",
+      });
+    }
+
+    // Extract metadata
+    const metadata = callbackMetadata.Item.reduce((acc, item) => {
+      acc[item.Name] = item.Value;
+      return acc;
+    }, {});
+
+    console.log("Test:", metadata);
+
+    const transaction = await Transaction.create({
+      CheckoutRequestID: stkCallback.CheckoutRequestID,
+      Amount: metadata.Amount,
+      MpesaReceiptNumber: metadata.MpesaReceiptNumber,
+      TransactionDate: metadata.TransactionDate,
+      PhoneNumber: metadata.PhoneNumber,
+    });
+
+    console.log("Transaction saved:", transaction);
+    console.log("Reaches here!!");
+
+    return res.status(200).json({
+      success: true,
+      transaction,
+      message: "Callback received",
+    });
+
+  } catch (error) {
+    console.error("Callback error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
   }
-}
+};
