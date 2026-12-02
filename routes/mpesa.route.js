@@ -1,5 +1,5 @@
 import express from "express"
-import { callback, getAccessToken, stkPush } from "../controllers/mpesa.controller.js";
+import { callback, getAccessToken, getTransaction, getTransactions, stkPush } from "../controllers/mpesa.controller.js";
 
 export const mpesaRouter = express.Router()
 

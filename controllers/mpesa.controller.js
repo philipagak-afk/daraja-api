@@ -1,3 +1,4 @@
+
 import axios from "axios";
 import { fetchAccessToken, getTimeStamp } from "../utils/mpesa.js";
 import { Transaction } from "../models/mpesa.model.js";
@@ -36,11 +37,12 @@ export const getAccessToken = async (req,res) =>{
 export const stkPush = async(req,res) => {
     try{
         const{access_token}= await fetchAccessToken()
+        console.log(access_token);
+        
         const timestamp=getTimeStamp()
         const password=Buffer.from(`${process.env.SHORTCODE}${process.env.PASSKEY}${timestamp}`).toString("base64")
         const response=await axios.post("https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",{
-            BusinessShortCode:process.env.SHORTCODE,
-            
+  BusinessShortCode:process.env.SHORTCODE,          
   Password: password,
   Timestamp: timestamp,
   Amount: 1,
@@ -70,12 +72,12 @@ export const stkPush = async(req,res) => {
         res.json({
             success:false,
             message:error.message || "something went wrong",
-            error:error.response.data || error.response || error
+            error: error.response.data || error.response || error
         })
     }
 }
 
- export const callback = async (req, res) => {
+export const callback = async (req, res) => {
   try {
     
     console.log("Callback received!");
@@ -130,7 +132,7 @@ export const stkPush = async(req,res) => {
       PhoneNumber: metadata.PhoneNumber,
     });
 
-    console.log("Transaction saved:", transaction);
+    console.log("Transaction saved:", transaction );
     console.log("Reaches here!!");
 
     return res.status(200).json({
@@ -149,26 +151,38 @@ export const stkPush = async(req,res) => {
   }
 };
 
-export const getTransaction = async (req,res) => {
-  const{mpesaReceiptNumber} = req.params;
+
+
+
+export const getTransactions = async (req, res) =>{
   try{
-    const transaction = await Transaction.findOne ({MpesaReceiptNumber:
-      mpesaReceiptNumber
-    })
-    if(!transaction){
-      return res.status(404).json({
-        success:false,
-        message:"transaction not found"
-      })
-    }
-    res.status(200).json({
-      success:true,
-      transaction
-    })
-  }catch(error){
+  const transactions = await Transaction.find().sort({createdAt:-1})
+  
+  res.status(200).json({
+    success:true,
+    transactions
+  })
+  }catch(error) {
     res.status(500).json({
       success:false,
       message:error.message || "something went wrong",
-    });
+    })
   }
-};
+}
+export const getTransaction = async (req, res) =>{
+ const{mpesaReceiptNumber}=req.params
+  try{
+  const transaction = await Transaction.findOne({MpesaReceiptNumber:mpesaReceiptNumber})
+  if(!transaction){
+    return res .status(404).json({
+      success:false,
+      message:"transaction not found"
+    })
+  }
+  }catch(error) {
+    res.status(500).json({
+      success:false,
+      message:error.message || "something went wrong",
+    })
+  }
+}
