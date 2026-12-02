@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 import { mpesaRouter } from "./routes/mpesa.route.js";
 dotenv.config();
 const app = express();
@@ -20,6 +21,13 @@ app.get("/",(req,res) =>{
     });
 });
 
-app.listen(PORT, () =>{
+mongoose.connect(process.env.MONGO_URI).then(()=>{
+    console.log("connected to database")
+    app.listen(PORT, () =>{
     console.log(`Server is running on: http://localhost:${PORT} `);
 });
+})
+.catch(error=>{
+    console.log (error.message|| "failed to connect to database")
+})
+    

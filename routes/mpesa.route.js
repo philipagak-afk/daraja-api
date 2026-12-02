@@ -6,3 +6,7 @@ export const mpesaRouter = express.Router()
 mpesaRouter.get("/access_token",getAccessToken)
 mpesaRouter.post("/stkpush",stkPush)
 mpesaRouter.post("/callback",callback)
+mpesaRouter.get("/transactions",getTransactions)
+mpesaRouter.get("/transactions/:mpesaReceiptNumber",getTransaction)
+
+export default mpesaRouter

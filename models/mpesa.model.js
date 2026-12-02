@@ -1,6 +1,6 @@
-import { Mongoose } from "mongoose";
+import mongoose from "mongoose"
 
-const TransactionSchema = new Mongoose.Schema(
+const TransactionSchema = new mongoose.Schema(
     {
         CheckoutRequestID:{
             type:String,
@@ -30,4 +30,4 @@ const TransactionSchema = new Mongoose.Schema(
 )
  
 export const  Transaction = mongoose.model
-("Transaction", TransactionnSchema)
+("Transaction", TransactionSchema)

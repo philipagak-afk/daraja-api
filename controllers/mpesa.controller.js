@@ -148,3 +148,27 @@ export const stkPush = async(req,res) => {
     });
   }
 };
+
+export const getTransaction = async (req,res) => {
+  const{mpesaReceiptNumber} = req.params;
+  try{
+    const transaction = await Transaction.findOne ({MpesaReceiptNumber:
+      mpesaReceiptNumber
+    })
+    if(!transaction){
+      return res.status(404).json({
+        success:false,
+        message:"transaction not found"
+      })
+    }
+    res.status(200).json({
+      success:true,
+      transaction
+    })
+  }catch(error){
+    res.status(500).json({
+      success:false,
+      message:error.message || "something went wrong",
+    });
+  }
+};
