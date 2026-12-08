@@ -35,6 +35,7 @@ export const getAccessToken = async (req,res) =>{
 
 
 export const stkPush = async(req,res) => {
+  const{phone,amount}=req.body
     try{
         const{access_token}= await fetchAccessToken()
         console.log(access_token);
@@ -45,11 +46,11 @@ export const stkPush = async(req,res) => {
   BusinessShortCode:process.env.SHORTCODE,          
   Password: password,
   Timestamp: timestamp,
-  Amount: 1,
-  PartyA: "254741791788",
+  Amount: amount,
+  PartyA: phone,
   PartyB: process.env.SHORTCODE,
   TransactionType: "CustomerPayBillOnline",
-  PhoneNumber: "254741791788",
+  PhoneNumber: phone,
   TransactionDesc: "order123",
   AccountReference: "payment",
   CallBackURL: process.env.CALLBACK_URL
@@ -98,6 +99,7 @@ export const callback = async (req, res) => {
     // Check whether payment was successful
     if (stkCallback.ResultCode !== 0) {
       console.log("Payment failed:", stkCallback.ResultDesc);
+      results.push(stkCallback)
 
       return res.status(200).json({
         success: false,
@@ -115,6 +117,8 @@ export const callback = async (req, res) => {
         message: "Callback metadata missing",
       });
     }
+
+    results.push(stkCallback)
 
     // Extract metadata
     const metadata = callbackMetadata.Item.reduce((acc, item) => {
@@ -184,5 +188,27 @@ export const getTransaction = async (req, res) =>{
       success:false,
       message:error.message || "something went wrong",
     })
+  }
+}
+
+export const checkPayment = (req,res)=>{
+  const{checkoutRequestId}=req.params
+  try {
+    const payment=results.find((result=> result.CheckoutRequestId===
+      checkoutRequestId ))
+
+      if(!payment){
+        return res.status(200).json({
+          success:false,
+          message:"payment result not found"
+        })
+      }
+    
+  } catch (error) {
+    res.status(500).json({
+      success:false,
+      message:error.message || "somehing went wrong"
+    })
+    
   }
 }

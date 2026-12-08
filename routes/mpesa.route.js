@@ -1,5 +1,5 @@
 import express from "express"
-import { callback, getAccessToken, getTransaction, getTransactions, stkPush } from "../controllers/mpesa.controller.js";
+import { callback, checkPayment, getAccessToken, getTransaction, getTransactions, stkPush } from "../controllers/mpesa.controller.js";
 
 export const mpesaRouter = express.Router()
 
@@ -8,5 +8,6 @@ mpesaRouter.post("/stkpush",stkPush)
 mpesaRouter.post("/callback",callback)
 mpesaRouter.get("/transactions",getTransactions)
 mpesaRouter.get("/transactions/:mpesaReceiptNumber",getTransaction)
+mpesaRouter.get("/payments/:checkoutRequestID",checkPayment)
 
 export default mpesaRouter
