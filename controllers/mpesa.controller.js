@@ -77,7 +77,7 @@ export const stkPush = async(req,res) => {
         })
     }
 }
-
+const results=[]
 export const callback = async (req, res) => {
   try {
     
@@ -100,6 +100,7 @@ export const callback = async (req, res) => {
     if (stkCallback.ResultCode !== 0) {
       console.log("Payment failed:", stkCallback.ResultDesc);
       results.push(stkCallback)
+      
 
       return res.status(200).json({
         success: false,
