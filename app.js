@@ -22,14 +22,28 @@ app.get("/",(req,res) =>{
     });
 });
 
-mongoose.connect(process.env.MONGO_URI).then(()=>{
-    console.log("connected to database")
-//     app.listen(PORT, () =>{
-//     console.log(`Server is running on: http://localhost:${PORT} `);
-// });
-})
-.catch(error=>{
-    console.log (error.message|| "failed to connect to database")
-})
+export default async function handler(req,res){
+    try {
+        if(mongoose.connection.readyState !==1){
+            await mongoose.connect(process.env.MONGO_URI)
+            return app(req,res)
+        }
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message:error.message || "Failed to connect to database"
+        })
+        
+    }
+}
+// mongoose.connect(process.env.MONGO_URI).then(()=>{
+//     console.log("connected to database")
+// //     app.listen(PORT, () =>{
+// //     console.log(`Server is running on: http://localhost:${PORT} `);
+// // });
+// })
+// .catch(error=>{
+//     console.log (error.message|| "failed to connect to database")
+// })
     
-export default app
+// export default app
