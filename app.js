@@ -24,11 +24,12 @@ app.get("/",(req,res) =>{
 
 mongoose.connect(process.env.MONGO_URI).then(()=>{
     console.log("connected to database")
-    app.listen(PORT, () =>{
-    console.log(`Server is running on: http://localhost:${PORT} `);
-});
+//     app.listen(PORT, () =>{
+//     console.log(`Server is running on: http://localhost:${PORT} `);
+// });
 })
 .catch(error=>{
     console.log (error.message|| "failed to connect to database")
 })
     
+export default app
