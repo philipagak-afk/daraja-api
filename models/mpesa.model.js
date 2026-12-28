@@ -12,7 +12,7 @@ const TransactionSchema = new mongoose.Schema(
         },
         Amount:{
             type:Number,
-            required:true
+            required:false
         },
         TransactionDate:{
             type:Number,
